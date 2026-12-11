@@ -1,7 +1,7 @@
 -- Run on the PRODUCTION project after 1-schema-changes.sql and 2-seed-data.sql.
 -- Signed-out visitors must not be able to call these functions through the public API.
--- Signed-in users keep access where row-level-security policies need it. Safe to run twice.
-begin;
+-- Signed-in users keep access where row-level-security policies need it.
+-- Safe to run twice; functions that do not exist in a project are skipped.
 do $$
 declare f text;
 begin
@@ -13,10 +13,13 @@ begin
     'enforce_engine_seat_limit()',
     'is_org_admin_or_owner(uuid)',
     'trigger_on_invoice_update()',
-    'trigger_on_new_org()'
+    'trigger_on_new_org()',
+    'notify_new_org()',
+    'notify_overdue_invoice()'
   ] loop
-    execute format('grant execute on function public.%s to authenticated, service_role', f);
-    execute format('revoke execute on function public.%s from public, anon', f);
+    if to_regprocedure('public.' || f) is not null then
+      execute format('grant execute on function public.%s to authenticated, service_role', f);
+      execute format('revoke execute on function public.%s from public, anon', f);
+    end if;
   end loop;
 end $$;
-commit;

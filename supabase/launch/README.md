@@ -1,6 +1,8 @@
-# Launch checklist: development to production (DRAFT, nothing here has been run)
+# Launch checklist: development to production
 
-Production (`jtxarxlzptqcwqliiilo`) is empty: no organizations, and none of the reference data (engines, prices, blueprints, packages, themes). Do these in order, in the PROD project, on launch day.
+Status (11 Dec 2026): steps 1.1 to 1.4 and the Storage buckets and policies have been applied to production. Still to do by hand: Vault key, founder account, Auth settings, Vercel.
+
+Production (`jtxarxlzptqcwqliiilo`) started empty: no organizations, and none of the reference data (engines, prices, blueprints, packages, themes). Do these in order, in the PROD project, on launch day.
 
 ## 1. Database
 1. `1-schema-changes.sql` in the SQL Editor (creates `message_templates`, `onboarding_emails_sent`, `org_users.username`, the new `packages` columns, safer founder policies, required `org_id`).
