@@ -1,3 +1,4 @@
+import { markSessionActive } from "@/lib/sessionActivity";
 import { createClient } from "@/lib/supabase";
 import { logActivity } from "@/lib/activity";
 
@@ -173,6 +174,7 @@ export async function acceptInvite(
   // here to establish the actual browser session.
   const supabase = createClient();
   await supabase.auth.signInWithPassword({ email: result.email, password });
+  markSessionActive();
 
   return { orgId: result.orgId };
 }

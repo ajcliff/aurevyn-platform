@@ -8,6 +8,9 @@ Production (`jtxarxlzptqcwqliiilo`) is empty: no organizations, and none of the 
 3. `2-seed-data.sql`. The last line should show 10, 60, 7, 21, 8.
 4. Run the test-data wipe only on dev. Never on prod.
 
+4. `3-security-hardening.sql`: stops signed-out visitors calling internal functions.
+5. In Supabase > Authentication: turn on leaked-password protection, and set Site URL and Redirect URLs to the production domain only.
+
 ## 2. Storage
 - Create buckets `documents` (private) and `org-logos` (public) in the dashboard.
 - Apply the 7 storage policies from the bottom of `../schema.sql` (names start `documents_bucket_` and `org_logos_`).
@@ -19,6 +22,9 @@ Production (`jtxarxlzptqcwqliiilo`) is empty: no organizations, and none of the 
 ## 4. Vercel environment (production)
 Supabase URL and keys for PROD, `CRON_SECRET` (no spaces), `RESEND_API_KEY`, `EMAIL_FROM_ADDRESS`, `FOUNDER_ALERT_EMAIL`, Paystack LIVE keys, site URL. Then redeploy.
 
+## 4b. Backups
+The `aurevyn-backups` repository saves the database every night using the secret `SUPABASE_DB_URL`. At launch, change that secret (GitHub > aurevyn-backups > Settings > Secrets and variables > Actions) to the PRODUCTION database connection string, then run the workflow once by hand and check the new file contains data.
+
 ## 5. Accounts
 Create your founder account in PROD, then add your row to `founder_settings`.
 
@@ -26,3 +32,6 @@ Create your founder account in PROD, then add your row to `founder_settings`.
 Register a throwaway organization, buy one engine seat, create a staff user, make one sale, download an invoice PDF, confirm the welcome email arrives. Delete the throwaway organization afterwards.
 
 Not included on purpose: the `modules` table (old demo rows, nothing reads them for customers).
+
+## How sign-in sessions work
+A signed-in person stays signed in while the app is open and for 10 minutes after closing it. After that the next visit asks for the password (and the authenticator code for the founder). The rule lives in `src/proxy.ts` and `src/lib/sessionActivity.ts`.

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import PwaManager from "@/components/PwaManager";
+import SessionActivity from "@/components/SessionActivity";
 
 // Fonts are bundled in src/fonts so builds and the installed app never depend on Google's servers
 const inter = localFont({
@@ -84,6 +85,7 @@ export default function RootLayout({
       >
         {children}
         <PwaManager />
+        <SessionActivity />
       </body>
     </html>
   );

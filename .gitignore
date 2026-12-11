@@ -47,3 +47,6 @@ supabase/.temp/
 # desktop app
 /desktop/node_modules
 /desktop/dist
+
+# keep the template of required variables (no real values) in the repo
+!.env.example

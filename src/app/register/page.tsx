@@ -1,5 +1,6 @@
 "use client";
 
+import { markSessionActive } from "@/lib/sessionActivity";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase";
@@ -143,6 +144,7 @@ export default function RegisterPage() {
       // that stops registration with an email nobody owns — client-side regex
       // can't verify that on its own.
       const hasSession = !!signupData.session;
+      if (hasSession) markSessionActive();
 
       const blueprintSlug = INDUSTRY_TO_BLUEPRINT_SLUG[form.industry] ?? "sme";
 
