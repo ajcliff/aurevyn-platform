@@ -14,6 +14,12 @@ async function sessionUser() {
   return { supabase, user };
 }
 
+// Any signed-in person (founder, owner, staff). Use for routes that cost money or touch no single org.
+export async function requireSignedIn(): Promise<{ userId: string } | null> {
+  const { user } = await sessionUser();
+  return user ? { userId: user.id } : null;
+}
+
 // Platform founder only (founder_settings row, same rule as the dashboard gate).
 export async function requireFounder(): Promise<{ userId: string; email: string } | null> {
   const { supabase, user } = await sessionUser();

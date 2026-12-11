@@ -1,5 +1,6 @@
 "use client";
 
+import { markSessionActive } from "@/lib/sessionActivity";
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase";
@@ -40,6 +41,7 @@ function ResetPasswordInner() {
         return;
       }
 
+      markSessionActive();
       setVerifying(false);
     }
 

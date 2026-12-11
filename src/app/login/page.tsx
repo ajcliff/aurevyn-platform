@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import AuthShell from "@/components/marketing/AuthShell";
 import { loginIdentifierToEmail } from "@/lib/staffLogin";
 import { isFounderUser } from "@/lib/founder";
+import { markSessionActive } from "@/lib/sessionActivity";
 
 function LoginInner() {
   const [email, setEmail] = useState("");
@@ -98,6 +99,7 @@ function LoginInner() {
       return;
     }
 
+    markSessionActive();
     await routeSignedIn(data.user.id, data.user.email, true);
   };
 

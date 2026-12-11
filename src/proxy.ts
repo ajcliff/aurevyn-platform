@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { createServerClient } from "@supabase/ssr";
+import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { isFounderUser } from "@/lib/founder";
+import { ACTIVE_COOKIE, AUTH_COOKIE_PATTERN, SESSION_WINDOW_SECONDS } from "@/lib/sessionActivity";
 
-const PUBLIC_ROUTES = ["/", "/pricing", "/download", "/login", "/register", "/join", "/forgot-password", "/terms", "/privacy", "/contact", "/api/paystack/webhook", "/api/cron", "/email"];
+const PUBLIC_ROUTES = ["/", "/pricing", "/download", "/login", "/register", "/join", "/forgot-password", "/reset-password", "/api/team/accept-invite", "/terms", "/privacy", "/contact", "/api/paystack/webhook", "/api/cron", "/email"];
 function isPublicRoute(pathname: string): boolean {
   if (pathname === "/") return true;
   return PUBLIC_ROUTES.slice(1).some(
@@ -13,6 +14,36 @@ function isPublicRoute(pathname: string): boolean {
 export async function proxy(req: NextRequest) {
   const res = NextResponse.next();
   const pathname = req.nextUrl.pathname;
+
+  // ---- 10-minute session window ----
+  // Login cookies without the short-lived "av_active" cookie means the app was closed for longer than
+  // the window: wipe the login and ask for the password again. The cookie is refreshed on every request
+  // and by the page itself while the app is open (see src/components/SessionActivity.tsx).
+  const hasLogin = req.cookies.getAll().some((c) => AUTH_COOKIE_PATTERN.test(c.name));
+  const isActive = !!req.cookies.get(ACTIVE_COOKIE)?.value;
+  if (hasLogin && !isActive && !pathname.startsWith("/reset-password")) {
+    let out: NextResponse;
+    if (isPublicRoute(pathname)) {
+      const desktopHome = pathname === "/" && req.headers.get("user-agent")?.includes("AurevynDesktop");
+      out = desktopHome ? NextResponse.redirect(new URL("/login?reason=expired", req.url)) : NextResponse.next();
+    } else if (pathname.startsWith("/api")) {
+      out = NextResponse.json({ error: "session_expired" }, { status: 401 });
+    } else {
+      out = NextResponse.redirect(new URL("/login?reason=expired", req.url));
+    }
+    req.cookies.getAll().forEach((c) => {
+      if (AUTH_COOKIE_PATTERN.test(c.name)) out.cookies.set(c.name, "", { maxAge: 0, path: "/" });
+    });
+    return out;
+  }
+  if (hasLogin && isActive) {
+    res.cookies.set(ACTIVE_COOKIE, "1", {
+      maxAge: SESSION_WINDOW_SECONDS,
+      path: "/",
+      sameSite: "lax",
+      secure: req.nextUrl.protocol === "https:",
+    });
+  }
 
   // The installed desktop app is a workspace, not the marketing site: open on login
   // (the login page forwards people who are already signed in)
@@ -33,8 +64,8 @@ export async function proxy(req: NextRequest) {
         getAll() {
           return req.cookies.getAll();
         },
-        setAll(cookiesToSet) {
-          // Keep the cookie options (maxAge/expires) so the session survives closing the app
+        setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
+          // Keep the cookie options; the 10-minute window above decides how long a closed app stays signed in
           cookiesToSet.forEach(({ name, value, options }) => {
             res.cookies.set(name, value, options);
           });

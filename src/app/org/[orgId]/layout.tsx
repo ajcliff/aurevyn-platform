@@ -603,6 +603,7 @@ const { header } = usePageHeader();
                     </Link>
                   ))}
 
+                  {membership?.isFounder && (
                   <Link
                     href="/dashboard"
                     onClick={() => setShowSwitcher(false)}
@@ -617,6 +618,7 @@ const { header } = usePageHeader();
                   >
                     ← Founder dashboard
                   </Link>
+                  )}
                 </div>
               )}
             </div>
